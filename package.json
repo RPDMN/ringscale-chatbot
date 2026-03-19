@@ -1,0 +1,21 @@
+{
+  "name": "whatsapp-automation-platform",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev -w @wap/api",
+    "dev:dashboard": "npm run dev -w @wap/dashboard",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test -w @wap/api",
+    "db:push": "npx prisma db push --schema=packages/shared/prisma/schema.prisma",
+    "db:seed": "npx ts-node apps/api/src/seed.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0",
+    "typescript": "^5.3.3"
+  }
+}

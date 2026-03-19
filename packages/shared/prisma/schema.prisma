@@ -1,0 +1,80 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Contact {
+  id           String         @id @default(uuid())
+  phoneNumber  String         @unique
+  name         String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  conversations Conversation[]
+}
+
+model Conversation {
+  id               String            @id @default(uuid())
+  contactId        String
+  contact          Contact           @relation(fields: [contactId], references: [id])
+  status           ConversationStatus @default(BOT_ACTIVE)
+  botPausedUntil   DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  messages         InboundMessage[]
+  outboundMessages OutboundMessage[]
+  
+  @@index([contactId])
+}
+
+enum ConversationStatus {
+  BOT_ACTIVE
+  HUMAN_ACTIVE
+  BOT_PAUSED
+}
+
+model InboundMessage {
+  id              String        @id @default(uuid())
+  waMessageId     String        @unique // For deduplication
+  conversationId  String
+  conversation    Conversation  @relation(fields: [conversationId], references: [id])
+  type            String        // text, image, etc.
+  content         Json
+  createdAt       DateTime      @default(now())
+  processedAt     DateTime?
+  
+  @@index([waMessageId])
+  @@index([conversationId])
+}
+
+model OutboundMessage {
+  id              String        @id @default(uuid())
+  waMessageId     String?       @unique // WhatsApp assigned ID after sending
+  conversationId  String
+  conversation    Conversation  @relation(fields: [conversationId], references: [id])
+  type            String
+  content         Json
+  status          MessageStatus @default(PENDING)
+  createdAt       DateTime      @default(now())
+  sentAt          DateTime?
+  
+  @@index([conversationId])
+}
+
+enum MessageStatus {
+  PENDING
+  SENT
+  DELIVERED
+  READ
+  FAILED
+}
+
+model RawWebhookEvent {
+  id        String   @id @default(uuid())
+  payload   Json    
+  processed Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: wap
+      POSTGRES_PASSWORD: wappassword
+      POSTGRES_DB: wap_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - wap_db_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - wap_redis_data:/data
+
+volumes:
+  wap_db_data:
+  wap_redis_data:
